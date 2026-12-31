@@ -1,0 +1,10 @@
+# For trying it without a key: `sluice fake --config examples/fake.yaml` is the provider.
+tenants:
+  - {name: support, key_env: SUPPORT_KEY}
+  - {name: reports, key_env: REPORTS_KEY}
+
+models:
+  - name: fake-model
+    base_url: http://127.0.0.1:9090/v1
+    limits:
+      - {name: minute, seconds: 60, requests: 10, tokens: 8000}
