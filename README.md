@@ -17,9 +17,9 @@ limits:
 
 | | Urgent on time | Batch jobs done | Refused by the provider |
 |---|---|---|---|
-| Every client retries | 54% | 108 | 442 |
-| LiteLLM 1.116, `priority` | 44% | 110 | 1,296 |
-| LiteLLM 1.116, `dynamic_queue` | 59% | 96 | 28 |
+| Every client retries | 56% | 107 | 445 |
+| LiteLLM 1.116, `priority` | 41% | 110 | 1,304 |
+| LiteLLM 1.116, `dynamic_queue` | 59% | 95 | 28 |
 | Sluice without guaranteed shares | 72% | 100 | 0 |
 | **Sluice** | **94%** | 94 | 0 |
 
@@ -44,7 +44,7 @@ quota of its own. In this flood that was slightly better for urgent work, but it
 unused. And with three times the quota you need and no sudden floods, plain priority does just as well.
 
 **When servers die.** In 20 trials with 100 jobs each, 60 servers were killed with `kill -9` while they
-worked. All 2,000 jobs were answered exactly once. 259 of them had to be sent to the provider again.
+worked. All 2,000 jobs were answered exactly once. 262 of them had to be sent to the provider again.
 
 **On a real provider.** One small run on Groq's free tier, which allows 10 requests a minute: 15 batch jobs
 at once and 4 urgent requests. All 19 were answered, in two minutes. Two urgent ones started at once, and two

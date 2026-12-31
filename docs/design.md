@@ -113,6 +113,8 @@ That limits how fast jobs can start. On a MacBook Air (M5):
 | 100,000 | 5,000 | 1 | 92 | 8.2 ms |
 | 100,000 | 50,000 | 1 | 17 | 55.9 ms |
 
+Each server uses up to 5 connections to Postgres, which allows 100 unless told otherwise.
+
 More servers don't make it faster, and a long queue doesn't make it slower. A long ledger does, because
 every decision reads all charges of the longest window. 50,000 requests a day need less than one
 decision a second, so 17 is plenty. I expect it to stop being enough somewhere in the hundreds of thousands a day, but haven't measured that.
@@ -142,6 +144,8 @@ One refusal is too little to be sure, so it needs a longer run first.
   urgent waits, or when it stays within its share.
 - **Charging the input when a request starts and the output when it ends.** That is closer to what
   providers do, but it finished only half a point more batch work, so it wasn't worth the extra rows.
+- **Ten connections for each server.** A test failed now and then because Postgres had run out of them.
+  They didn't make anything faster either, since one lock decides.
 - **Renewing every lease that a server holds.** If a server tripped over a job, it kept renewing it
   forever. Now it renews only what it's working on.
 

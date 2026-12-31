@@ -134,6 +134,10 @@ def with_litellm(url: str, redis: str, dynamic_queue: bool) -> Send:
             litellm.types.router.RouterRateLimitError,
         ) as error:
             return float(getattr(error, "cooldown_time", None) or 0.5)
+        except (litellm.InternalServerError, litellm.APIConnectionError) as error:
+            # Not expected, but a client would try again.
+            print(f"{type(error).__name__}: {str(error)[:200]}", file=sys.stderr, flush=True)
+            return 0.5
         return None
 
     return send

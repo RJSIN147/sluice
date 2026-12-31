@@ -117,6 +117,8 @@ cross join lateral (
 """
 
 ENOUGH_OUTPUTS = 10
+# Few, because one lock decides anyway, and Postgres allows 100 in all unless told otherwise.
+CONNECTIONS = 4
 MINUTE = 60.0
 
 
@@ -188,7 +190,7 @@ class Store:
         cls, url: str, config: Config, *, clock: Callable[[], float] | None = None
     ) -> AsyncIterator[Store]:
         pool: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
-            url, open=False, min_size=2, max_size=10, kwargs={"row_factory": dict_row}
+            url, open=False, min_size=1, max_size=CONNECTIONS, kwargs={"row_factory": dict_row}
         )
         async with pool:
             store = cls(pool, config, clock=clock)

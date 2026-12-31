@@ -1,6 +1,8 @@
 services:
   postgres:
     image: postgres:16-alpine
+    # The benchmarks start dozens of servers at once.
+    command: postgres -c max_connections=300
     environment:
       POSTGRES_PASSWORD: sluice
       POSTGRES_USER: sluice

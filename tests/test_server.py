@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import httpx
+import psycopg
 
 from bench.servers import Servers, headers, request, running
 
@@ -32,6 +33,21 @@ def finished(servers: Servers, jobs: list[str], seconds: float) -> dict[str, dic
         time.sleep(0.1)
     assert not left, f"{len(left)} jobs didn't end\n{servers.log()}"
     return found
+
+
+def wait_until_calling(url: str, servers: Servers, number: int) -> None:
+    """Wait until this server has just sent a job to the provider."""
+    name = f"%-{servers.processes[number].pid}-%"
+    with psycopg.connect(url, autocommit=True) as db:
+        for _ in range(1_000):
+            if db.execute(
+                "select 1 from sluice_jobs where state = 'running' and worker like %s"
+                " and started_at > extract(epoch from clock_timestamp()) - 0.3",
+                [name],
+            ).fetchone():
+                return
+            time.sleep(0.01)
+    raise AssertionError("this server never ran a job")
 
 
 def test_answers_like_the_provider(url: str) -> None:
@@ -96,12 +112,12 @@ def test_no_job_is_lost_when_a_server_is_killed(url: str) -> None:
             ).json()["id"]
             for number in range(60)
         ]
-        time.sleep(1)
+        wait_until_calling(url, servers, 1)
         servers.kill(1)
         rows = finished(servers, jobs, 40)
         assert {row["state"] for row in rows.values()} == {"done"}
         calls = Counter(call["ref"] for call in servers.calls() if not call["refused"])
         tries = [row["attempts"] for row in rows.values()]
         assert len(calls) == 60
-        assert max(tries) > 1, "the killed server had nothing to do"
+        assert max(tries) > 1
         assert sum(calls.values()) <= sum(tries)
